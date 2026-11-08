@@ -42,23 +42,6 @@ mpmath==1.3.0 ; python_version >= "3.12" and python_version < "3.15"
 narwhals==2.27.1 ; python_version >= "3.12" and python_version < "3.15"
 networkx==3.6 ; python_version >= "3.12" and python_version < "3.15"
 numpy==2.5.4 ; python_version >= "3.12" and python_version < "3.15"
-nvidia-cublas==13.1.1.3 ; python_version >= "3.12" and python_version < "3.15" and (sys_platform == "linux" or sys_platform == "win32") and (sys_platform == "linux" or platform_machine == "x86_64") and platform_system == "Linux" and (platform_machine == "aarch64" or platform_machine == "x86_64")
-nvidia-cublas==13.8.1.7 ; python_version >= "3.12" and python_version < "3.15" and platform_system == "Linux"
-nvidia-cuda-cupti==13.0.85 ; python_version >= "3.12" and python_version < "3.15" and (sys_platform == "linux" or sys_platform == "win32") and (sys_platform == "linux" or platform_machine == "x86_64") and platform_system == "Linux" and (platform_machine == "aarch64" or platform_machine == "x86_64")
-nvidia-cuda-nvrtc==13.0.88 ; python_version >= "3.12" and python_version < "3.15" and (sys_platform == "linux" or sys_platform == "win32") and (sys_platform == "linux" or platform_machine == "x86_64") and platform_system == "Linux" and (platform_machine == "aarch64" or platform_machine == "x86_64")
-nvidia-cuda-nvrtc==13.4.92 ; python_version >= "3.12" and python_version < "3.15" and platform_system == "Linux"
-nvidia-cuda-runtime==13.0.96 ; python_version >= "3.12" and python_version < "3.15" and (sys_platform == "linux" or sys_platform == "win32") and (sys_platform == "linux" or platform_machine == "x86_64") and platform_system == "Linux" and (platform_machine == "aarch64" or platform_machine == "x86_64")
-nvidia-cudnn-cu13==9.24.0.43 ; python_version >= "3.12" and python_version < "3.15" and platform_system == "Linux"
-nvidia-cufft==12.0.0.61 ; python_version >= "3.12" and python_version < "3.15" and (sys_platform == "linux" or sys_platform == "win32") and (sys_platform == "linux" or platform_machine == "x86_64") and platform_system == "Linux" and (platform_machine == "aarch64" or platform_machine == "x86_64")
-nvidia-cufile==1.15.1.6 ; python_version >= "3.12" and python_version < "3.15" and sys_platform == "linux" and platform_system == "Linux" and (platform_machine == "aarch64" or platform_machine == "x86_64")
-nvidia-curand==10.4.0.35 ; python_version >= "3.12" and python_version < "3.15" and (sys_platform == "linux" or sys_platform == "win32") and (sys_platform == "linux" or platform_machine == "x86_64") and platform_system == "Linux" and (platform_machine == "aarch64" or platform_machine == "x86_64")
-nvidia-cusolver==12.0.4.66 ; python_version >= "3.12" and python_version < "3.15" and (sys_platform == "linux" or sys_platform == "win32") and (sys_platform == "linux" or platform_machine == "x86_64") and platform_system == "Linux" and (platform_machine == "aarch64" or platform_machine == "x86_64")
-nvidia-cusparse==12.6.3.3 ; python_version >= "3.12" and python_version < "3.15" and (sys_platform == "linux" or sys_platform == "win32") and (sys_platform == "linux" or platform_machine == "x86_64") and platform_system == "Linux" and (platform_machine == "aarch64" or platform_machine == "x86_64")
-nvidia-cusparselt-cu13==0.8.1 ; python_version >= "3.12" and python_version < "3.15" and platform_system == "Linux"
-nvidia-nccl-cu13==2.30.7 ; python_version >= "3.12" and python_version < "3.15" and platform_system == "Linux"
-nvidia-nvjitlink==13.4.92 ; python_version >= "3.12" and python_version < "3.15" and (sys_platform == "linux" or sys_platform == "win32") and (sys_platform == "linux" or platform_machine == "x86_64") and platform_system == "Linux" and (platform_machine == "aarch64" or platform_machine == "x86_64")
-nvidia-nvshmem-cu13==3.4.5 ; python_version >= "3.12" and python_version < "3.15" and platform_system == "Linux"
-nvidia-nvtx==13.0.85 ; python_version >= "3.12" and python_version < "3.15" and (sys_platform == "linux" or sys_platform == "win32") and (sys_platform == "linux" or platform_machine == "x86_64") and platform_system == "Linux" and (platform_machine == "aarch64" or platform_machine == "x86_64")
 packaging==26.3 ; python_version >= "3.12" and python_version < "3.15"
 pgvector==0.5.1 ; python_version >= "3.12" and python_version < "3.15"
 pydantic-core==2.50.0 ; python_version >= "3.12" and python_version < "3.15"

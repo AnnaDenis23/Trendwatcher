@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Трендвотчер финтех-публикаций</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --ink: #1f2328;
+    --muted: #6b7280;
+    --line: #e5e3dd;
+    --accent: #c2410c;
+    --reg: #b91c1c;
+    --prod: #1d4ed8;
+    --pay: #047857;
+    --ux: #7c3aed;
+    --part: #b45309;
+    --market: #0e7490;
+    --bank: #475569;
+    --none: #9ca3af;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 22px 32px;
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  header h1 { font-size: 21px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+  header .sub { color: var(--muted); font-size: 13.5px; }
+  header .stats { margin-left: auto; display: flex; gap: 22px; font-size: 13px; color: var(--muted); }
+  header .stats b { color: var(--ink); font-weight: 650; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 32px 80px; }
+
+  .toolbar {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .toolbar input[type=search] {
+    flex: 1 1 240px; min-width: 200px;
+    padding: 9px 13px; border: 1px solid var(--line); border-radius: 8px;
+    font: inherit; background: var(--surface);
+  }
+  .chip {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface); cursor: pointer; font-size: 13px;
+    color: var(--muted); white-space: nowrap; font-family: inherit;
+  }
+  .chip:hover { border-color: #cbc7bd; }
+  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip small { opacity: .65; margin-left: 5px; }
+
+  .section-title {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .09em;
+    color: var(--muted); font-weight: 650; margin: 30px 0 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 20px 22px; margin-bottom: 12px;
+    border-left: 3px solid var(--none);
+    cursor: pointer; transition: box-shadow .15s, border-color .15s;
+  }
+  .card:hover { box-shadow: 0 2px 14px rgba(31,35,40,.07); }
+  .card.open { border-color: #cbc7bd; }
+
+  .card-top { display: flex; gap: 14px; align-items: flex-start; }
+  .card-main { flex: 1; min-width: 0; }
+
+  .card h3 {
+    margin: 0 0 8px; font-size: 17.5px; font-weight: 620;
+    letter-spacing: -0.01em; line-height: 1.35;
+  }
+  .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12.5px; }
+
+  .cat {
+    padding: 2px 9px; border-radius: 5px; font-weight: 600;
+    font-size: 11.5px; letter-spacing: .02em; text-transform: uppercase;
+  }
+  .cat.REGULATION { background: #fee2e2; color: var(--reg); }
+  .cat.BANKING_PRODUCT { background: #dbeafe; color: var(--prod); }
+  .cat.PAYMENT_SERVICE { background: #d1fae5; color: var(--pay); }
+  .cat.UX_MECHANICS { background: #ede9fe; color: var(--ux); }
+  .cat.PARTNERSHIP { background: #fef3c7; color: var(--part); }
+  .cat.MARKET { background: #cffafe; color: var(--market); }
+  .cat.BANK { background: #e2e8f0; color: var(--bank); }
+  .cat.NONE { background: #f3f4f6; color: var(--none); }
+
+  .conf { color: var(--muted); font-size: 12.5px; }
+
+  .score { text-align: right; flex-shrink: 0; width: 74px; }
+  .score .num { font-size: 26px; font-weight: 680; letter-spacing: -0.03em; line-height: 1; }
+  .score .lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+  .bar { height: 3px; background: #eeece6; border-radius: 2px; margin-top: 7px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 2px; }
+
+  .why { margin: 13px 0 0; color: #374151; }
+  .why b { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: 2px; }
+
+  .details { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
+  .card.open .details { display: block; }
+  .details p { margin: 0 0 12px; }
+  .details .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; display: block; margin-bottom: 3px; }
+
+  .draft {
+    background: #faf9f6; border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px 14px; font-size: 14px; position: relative;
+  }
+  .copy {
+    position: absolute; top: 8px; right: 8px;
+    border: 1px solid var(--line); background: #fff; border-radius: 6px;
+    padding: 3px 9px; font-size: 11.5px; cursor: pointer; color: var(--muted);
+    font-family: inherit;
+  }
+  .copy:hover { color: var(--ink); border-color: #cbc7bd; }
+
+  .srcs { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .srcs a { color: var(--prod); text-decoration: none; font-size: 13.5px; }
+  .srcs a:hover { text-decoration: underline; }
+  .badge {
+    font-size: 10.5px; padding: 1px 6px; border-radius: 4px;
+    background: #dcfce7; color: #166534; font-weight: 600; margin-left: 6px;
+    text-transform: uppercase; letter-spacing: .03em;
+  }
+  .badge.reprint { background: #f3f4f6; color: #6b7280; }
+
+  .breakdown { display: flex; flex-direction: column; gap: 5px; margin: 4px 0 14px; }
+  .bd-row { display: grid; grid-template-columns: 140px 1fr 54px; gap: 10px; align-items: center; font-size: 12.5px; }
+  .bd-row .track { background: #eeece6; height: 6px; border-radius: 3px; overflow: hidden; }
+  .bd-row .track i { display: block; height: 100%; background: var(--accent); opacity: .75; }
+  .bd-row .val { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .digest {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 26px 30px; margin-bottom: 26px;
+  }
+  .digest h2 { margin: 0 0 4px; font-size: 19px; font-weight: 650; letter-spacing: -0.01em; }
+  .digest .role { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+  .digest ol { margin: 0; padding-left: 20px; }
+  .digest ol li { margin-bottom: 10px; }
+  .digest ol li b { font-weight: 620; }
+  .digest .top {
+    background: #fdf6f0; border-left: 3px solid var(--accent);
+    padding: 12px 15px; border-radius: 6px; margin-bottom: 18px; font-size: 14px;
+  }
+
+  .empty { color: var(--muted); padding: 40px 0; text-align: center; }
+  .err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+         padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; }
+  .loading { color: var(--muted); font-size: 14px; padding: 30px 0; }
+
+  @media (max-width: 620px) {
+    header { padding: 16px 18px; }
+    main { padding: 18px 16px 60px; }
+    .card { padding: 16px; }
+    .score { width: 58px; }
+    .score .num { font-size: 21px; }
+    .bd-row { grid-template-columns: 105px 1fr 46px; }
+    header .stats { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Трендвотчер финтех-публикаций</h1>
+  <span class="sub">дайджест для продуктовой команды розничного банка</span>
+  <div class="stats" id="stats"></div>
+</header>
+
+<main>
+  <div id="error"></div>
+
+  <div id="digestWrap"></div>
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Поиск по заголовку, выжимке, тексту">
+    <div id="chips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  </div>
+
+  <div class="section-title">Сигналы</div>
+  <div id="list"><div class="loading">Загружаю данные…</div></div>
+</main>
+
+<script>
+const CAT_LABEL = {
+  REGULATION: "Регулирование",
+  BANKING_PRODUCT: "Банковский продукт",
+  PAYMENT_SERVICE: "Платёжный сервис",
+  UX_MECHANICS: "UX-механика",
+  PARTNERSHIP: "Партнёрство",
+  MARKET: "Рынок",
+  BANK: "Банк",
+  NONE: "Не сигнал"
+};
+
+const state = { all: [], filter: "ALL", query: "" };
+
+function esc(value) {
+  if (value === null || value === undefined) return "";
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function scoreColor(hotness) {
+  if (hotness >= 70) return "#b91c1c";
+  if (hotness >= 55) return "#c2410c";
+  if (hotness >= 40) return "#b45309";
+  return "#9ca3af";
+}
+
+function confLabel(value) {
+  if (value >= 0.7) return "высокая";
+  if (value >= 0.45) return "средняя";
+  return "низкая";
+}
+
+function breakdownHtml(data) {
+  const weights = data.weights || {};
+  const rows = [
+    ["Свежесть", data.freshness, weights.freshness],
+    ["Подтверждение", data.corroboration, weights.corroboration],
+    ["Надёжность источников", data.authority, weights.authority],
+    ["Вес категории", data.impact, weights.impact],
+    ["Оценка модели", data.llm_relevance, weights.llm_relevance]
+  ].filter(([, value]) => typeof value === "number");
+
+  if (!rows.length) return "";
+
+  const html = rows.map(([label, value, weight]) => {
+    const w = typeof weight === "number" ? weight : 0;
+    return `<div class="bd-row">
+      <span>${esc(label)} <span style="color:#9ca3af">×${w.toFixed(2)}</span></span>
+      <span class="track"><i style="width:${Math.round(value * 100)}%"></i></span>
+      <span class="val">${value.toFixed(2)}</span>
+    </div>`;
+  }).join("");
+
+  const penalty = data.reprint_penalty;
+  const penaltyNote = typeof penalty === "number" && penalty > 0
+    ? `<div class="bd-row"><span>Штраф за перепечатки</span><span></span>
+       <span class="val">−${penalty.toFixed(2)}</span></div>`
+    : "";
+
+  return `<span class="label">Из чего складывается важность</span>
+          <div class="breakdown">${html}${penaltyNote}</div>`;
+}
+
+function sourcesHtml(sources) {
+  if (!sources || !sources.length) return "";
+  const items = sources.map(s => {
+    const badge = s.is_primary
+      ? '<span class="badge">Первоисточник</span>'
+      : '<span class="badge reprint">Перепечатка</span>';
+    const name = s.source_name ? esc(s.source_name) : "источник";
+    return `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url)}</a>
+            <span style="color:#6b7280;font-size:12.5px"> — ${name}</span>${badge}</li>`;
+  }).join("");
+  return `<span class="label">Источники</span><ul class="srcs">${items}</ul>`;
+}
+
+function cardHtml(signal) {
+  const hot = Number(signal.hotness) || 0;
+  const color = scoreColor(hot);
+  const isNone = signal.category === "NONE";
+  const conf = Number(signal.confidence_score) || 0;
+
+  return `<article class="card" data-id="${esc(signal.id)}" style="border-left-color:${color}">
+    <div class="card-top">
+      <div class="card-main">
+        <h3>${esc(signal.headline)}</h3>
+        <div class="meta">
+          <span class="cat ${esc(signal.category)}">${esc(CAT_LABEL[signal.category] || signal.category)}</span>
+          ${isNone ? "" : `<span class="conf">уверенность: ${confLabel(conf)} (${conf.toFixed(2)})</span>`}
+        </div>
+      </div>
+      <div class="score">
+        <div class="num" style="color:${color}">${hot.toFixed(0)}</div>
+        <div class="lbl">важность</div>
+        <div class="bar"><i style="width:${hot}%;background:${color}"></i></div>
+      </div>
+    </div>
+    ${isNone ? '<p class="why" style="color:#9ca3af">Отфильтровано как шум: тема не относится к банковским продуктам и сервисам.</p>' : `
+      <p class="why"><b>Почему сейчас</b>${esc(signal.why_now)}</p>
+      <div class="details">
+        <p><span class="label">Суть</span>${esc(signal.summary)}</p>
+        <span class="label">Черновик для команды</span>
+        <div class="draft">${esc(signal.draft)}
+          <button class="copy" data-copy="${esc(signal.draft)}">копировать</button>
+        </div>
+        <div style="margin-top:16px">${breakdownHtml(signal.hotness_breakdown || {})}</div>
+        ${sourcesHtml(signal.sources)}
+      </div>`}
+  </article>`;
+}
+
+function render() {
+  const list = document.getElementById("list");
+  let items = state.all;
+
+  if (state.filter !== "ALL") {
+    items = items.filter(s => s.category === state.filter);
+  }
+  if (state.query) {
+    const q = state.query.toLowerCase();
+    items = items.filter(s =>
+      [s.headline, s.why_now, s.summary].join(" ").toLowerCase().includes(q)
+    );
+  }
+
+  if (!items.length) {
+    list.innerHTML = '<div class="empty">Ничего не найдено. Сбросьте фильтры или измените запрос.</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(cardHtml).join("");
+}
+
+function renderChips() {
+  const counts = {};
+  state.all.forEach(s => { counts[s.category] = (counts[s.category] || 0) + 1; });
+
+  const order = ["REGULATION", "BANKING_PRODUCT", "PAYMENT_SERVICE",
+                 "UX_MECHANICS", "PARTNERSHIP", "MARKET", "BANK", "NONE"];
+
+  const chips = [`<button class="chip ${state.filter === "ALL" ? "on" : ""}" data-cat="ALL">Все<small>${state.all.length}</small></button>`];
+  order.forEach(cat => {
+    if (!counts[cat]) return;
+    chips.push(`<button class="chip ${state.filter === cat ? "on" : ""}" data-cat="${cat}">${CAT_LABEL[cat]}<small>${counts[cat]}</small></button>`);
+  });
+  document.getElementById("chips").innerHTML = chips.join("");
+}
+
+function renderStats() {
+  const total = state.all.length;
+  const useful = state.all.filter(s => s.category !== "NONE").length;
+  const noisy = total - useful;
+  const avg = total ? state.all.reduce((sum, s) => sum + (Number(s.hotness) || 0), 0) / total : 0;
+  document.getElementById("stats").innerHTML =
+    `<span>всего: <b>${total}</b></span>
+     <span>сигналов: <b>${useful}</b></span>
+     <span>шума: <b>${noisy}</b></span>
+     <span>средняя важность: <b>${avg.toFixed(1)}</b></span>`;
+}
+
+function renderDigest(signals) {
+  const top = signals.filter(s => s.category !== "NONE" && Number(s.hotness) >= 35).slice(0, 5);
+  const wrap = document.getElementById("digestWrap");
+
+  if (!top.length) {
+    wrap.innerHTML = "";
+    return;
+  }
+
+  const items = top.map((s, index) => `
+    <li><b>${index + 1}. ${esc(s.headline)}</b>
+      <span style="color:#6b7280;font-size:12.5px"> · ${CAT_LABEL[s.category] || s.category} · ${Number(s.hotness).toFixed(0)}/100</span>
+      <div style="margin-top:3px;color:#374151">${esc(s.summary)}</div>
+    </li>`).join("");
+
+  wrap.innerHTML = `<section class="digest">
+    <h2>Дайджест на сегодня</h2>
+    <div class="role">Для: продуктовая команда розничного банка · топ-5 по важности · за последние 30 дней</div>
+    <div class="top"><b>Главное:</b> ${esc(top[0].headline)}</div>
+    <ol>${items}</ol>
+  </section>`;
+}
+
+function initEvents() {
+  document.getElementById("q").addEventListener("input", event => {
+    state.query = event.target.value.trim();
+    render();
+  });
+
+  document.getElementById("chips").addEventListener("click", event => {
+    const chip = event.target.closest("[data-cat]");
+    if (!chip) return;
+    state.filter = chip.dataset.cat;
+    renderChips();
+    render();
+  });
+
+  document.getElementById("list").addEventListener("click", event => {
+    if (event.target.closest(".copy")) {
+      const button = event.target.closest(".copy");
+      const text = button.dataset.copy || "";
+      navigator.clipboard?.writeText(text).then(() => {
+        button.textContent = "скопировано";
+        setTimeout(() => { button.textContent = "копировать"; }, 1600);
+      }).catch(() => {
+        window.prompt("Скопируйте текст:", text);
+      });
+      return;
+    }
+    const card = event.target.closest(".card");
+    if (card && !event.target.closest("a")) card.classList.toggle("open");
+  });
+}
+
+async function load() {
+  try {
+    const response = await fetch("/api/signals?limit=100&min_hotness=0");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+
+    state.all = Array.isArray(data) ? data : [];
+    if (!state.all.length) {
+      document.getElementById("list").innerHTML =
+        '<div class="empty">В базе пока нет сигналов. Запустите конвейер.</div>';
+      return;
+    }
+
+    renderStats();
+    renderChips();
+    renderDigest(state.all);
+    render();
+  } catch (error) {
+    document.getElementById("error").innerHTML =
+      `<div class="err">Не удалось загрузить сигналы: ${esc(error.message)}.<br>
+       Проверьте, что API запущен и база подключена.</div>`;
+    document.getElementById("list").innerHTML = "";
+  }
+}
+
+initEvents();
+load();
+</script>
+</body>
+</html>
