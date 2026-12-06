@@ -53,6 +53,10 @@ app.add_middleware(
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
+from backend.api.analytics import router as analytics_router  # noqa: E402
+
+app.include_router(analytics_router)
+
 
 @app.get("/", include_in_schema=False)
 async def index():
